@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>電話取次ぎアシスタント</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f7fa;
+            margin: 40px;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        .description {
+            margin-top: -10px;
+            margin-bottom: 20px;
+            color: #555;
+        }
+
+        .card {
+            background: #fff;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            background-color: #4CAF50;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+
+        .candidate {
+            padding: 10px;
+            margin-bottom: 10px;
+            border-left: 5px solid #4CAF50;
+            background: #fafafa;
+        }
+
+        .note {
+            font-size: 0.9em;
+            color: #666;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>📞 電話取次ぎアシスタント</h1>
+
+    <!-- ① 追加：説明 -->
+    <p class="description">
+        音声から会社名・担当者を推定し、候補を提示する電話取次ぎ支援システム
+    </p>
+
+    <div class="card">
+        <form method="POST" enctype="multipart/form-data">
+            <p>
+                <input type="file" name="audio_file" accept=".mp3,.wav,.m4a">
+            </p>
+            <p>
+                <button type="submit" onclick="showLoading()">文字起こしして検索</button>
+                <p id="loading" style="display:none;">🔄 検索中です…</p>
+            </p>
+        </form>
+    </div>
+
+    {% if text %}
+        <div class="card">
+            <h2>文字起こし結果</h2>
+
+            {% if result_json %}
+                <h3>ChatGPTの判定</h3>
+                <p>会社：{{ result_json.detected_company or "不明" }}</p>
+                <p>人物：{{ result_json.detected_person or "不明" }}</p>
+            {% endif %}
+
+            <h3>Whisperの文字起こし</h3>
+            <p>{{ raw_text }}</p>
+
+            <!-- ② ここ強化 -->
+            <p class="note">
+                ※ ChatGPTが曖昧な音声を解析し、候補の絞り込みを行っています。
+            </p>
+        </div>
+
+        <div class="card">
+            <h2>候補一覧</h2>
+
+            {% if results %}
+                {% for item in results %}
+                    <div class="candidate">
+                        <strong>{{ item.company }} の {{ item.name }}さん</strong><br>
+                        部署：{{ item.department }}<br>
+                        性別：{{ item.gender }}<br>
+                        特徴：{{ item.feature_note }}
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p>候補が見つかりませんでした。</p>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    <script>
+        function showLoading() {
+            document.getElementById("loading").style.display = "block";
+        }
+    </script>
+</body>
+</html>
