@@ -10,7 +10,7 @@ load_dotenv()
 
 app = Flask(__name__)
 client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
-model = WhisperModel("tiny")
+model = WhisperModel("tiny", compute_type="int8")
 
 COMPANY_CONFIDENCE = 0.70
 PERSON_CONFIDENCE = 0.50
