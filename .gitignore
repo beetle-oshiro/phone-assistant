@@ -11,3 +11,6 @@ __pycache__/
 # OS系
 .DS_Store
 Thumbs.db
+
+uploads/
+*.m4a
